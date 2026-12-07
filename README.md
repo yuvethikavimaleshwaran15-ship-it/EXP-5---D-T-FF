@@ -15,9 +15,61 @@ Q(next) = T ⊕ Q   (Q(next) = Q if T = 0, Q(next) = Q' if T = 1)
 <img width="625" height="50" alt="image" src="https://github.com/user-attachments/assets/65034a51-5642-46ac-940a-f7ee975cea9c" />
 
 ## Design / RTL Program
-
+```
+module dff ( input wire clk, wire rst, input wire D, output reg Q );
+always @(posedge clk or posedge rst)
+ begin if (rst)
+Q<=1'b0;
+else Q<= D;
+end
+endmodule
+module tff ( input wire clk, // clock input wire rst, // asynchronous active-high 
+reset input wire T, // toggleinput output reg Q // output );
+always @(posedge clk or posedge rst)
+begin if (rst)
+Q<=1'b0;
+else if (T) Q<=~Q;
+else Q<= Q;
+end
+endmodule
+```
 ## Testbench Program
-
+```
+module tb5; reg clk, rst, D, T; wire Qd, Qt;
+// Instantiate the D Flip-Flopdff dff_uut(
+.clk(clk),
+.rst(rst),
+.D(D),
+.Q(Qd));
+// Instantiate the T Flip-Floptff tff_uut(
+.clk(clk),
+.rst(rst),
+.T(T),
+.Q(Qt));
+/ /---- Clockgeneration:10 time-unit period----
+initial clk = 0;
+always #5 clk = ~clk;
+initial begin/ /---- VCDdumpsetup----
+$dumpfile("dff_tff.vcd");// name of the VCDfile to be generated
+$dumpvars(0,tb5);// dumpallsignals inthis testbenchhierarchy
+$monitor("Time=%0t rst=%b clk=%b | D=%b Qd=%b | T=%b Qt=%b", $time, rst, 
+clk, D, Qd, T, Qt);
+/ /---- Applyasynchronous reset----
+rst = 1; D = 0; T = 0; #7 rst = 0;
+/ /---- Applytest vectors onsuccessive clockedges----
+@(negedge clk);D= 1;T= 1;
+@(negedge clk);D= 0;T= 1;
+@(negedge clk);D= 1;T= 0;
+@(negedge clk);D= 0;T= 0;
+@(negedge clk);D= 1;T= 1;
+@(negedge clk);D= 1;T= 1;
+/ /---- Applyreset againmid-simulation----
+@(negedge clk); rst = 1;
+@(negedge clk); rst = 0;D= 1;T= 1;
+#20 $finish;
+end
+endmodule
+```
 
 
 ## Truth Table
@@ -78,6 +130,7 @@ Q(next) = T ⊕ Q   (T Flip-Flop)
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected truth table.
 
 **## Output**
+<img width="1877" height="858" alt="Screenshot 2026-12-07 140916" src="https://github.com/user-attachments/assets/399c864d-6611-4d3d-bdc4-df274f79e4c7" />
 
 
 ## Viva-Voce Questions
